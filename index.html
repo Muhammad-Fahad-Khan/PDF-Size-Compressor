@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Size Compressor — Compress a PDF to an exact KB or MB size, free, by MFK</title>
+  <meta name="description" content="Free, open-source PDF compressor. Pick a size like 200 KB or 1 MB and get a PDF that fits. Runs in your browser; your file is never uploaded." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M11 9h7l4 4v10a1 1 0 0 1-1 1H11a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 17l3 3 3-3' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --ink: #111827;
+      --ink-2: #4b5563;
+      --line: #e5e7eb;
+      --line-strong: #cbd5e1;
+      --blue: #2563eb;
+      --blue-ink: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-line: #bfdbfe;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --green-line: #bbf7d0;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-line: #fde68a;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --red-line: #fecaca;
+      --shadow: 0 1px 2px rgba(17, 24, 39, 0.05), 0 12px 32px -16px rgba(17, 24, 39, 0.18);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { text-wrap: balance; }
+    button, input { font: inherit; color: inherit; }
+    svg { flex: none; }
+    a { color: var(--blue-ink); text-underline-offset: 3px; }
+    ::selection { background: var(--blue-line); color: var(--ink); }
+    :focus-visible { outline: 3px solid rgba(37, 99, 235, 0.45); outline-offset: 2px; border-radius: 8px; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; border: 2px solid var(--bg); }
+    .num { font-variant-numeric: tabular-nums; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* Header */
+    .site-header { background: var(--card); border-bottom: 1px solid var(--line); }
+    .site-header .inner { max-width: 1040px; margin: 0 auto; padding: 0 20px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+    .brand-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--blue); color: #fff; display: grid; place-items: center; }
+    .gh-link { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); }
+    .gh-link:hover { background: #f9fafb; }
+
+    /* Layout */
+    main { padding: 48px 20px 64px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .wide { max-width: 1040px; margin: 0 auto; }
+    .intro { text-align: center; margin-bottom: 28px; }
+    .intro h1 { font-size: clamp(1.75rem, 4.2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.025em; font-weight: 750; }
+    .intro p { margin: 10px auto 0; max-width: 36em; color: var(--ink-2); font-size: 18px; text-wrap: balance; }
+
+    .card { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); padding: 28px; }
+    @media (max-width: 560px) {
+      .card { padding: 16px; }
+      main { padding: 32px 12px 48px; }
+      .file-row { padding: 12px; gap: 10px; }
+      .file-badge { width: 38px; height: 38px; }
+    }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; border-radius: 10px; padding: 10px 16px; border: 1px solid transparent; cursor: pointer; transition: background-color 0.15s, box-shadow 0.15s, border-color 0.15s; text-decoration: none; }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 1px 2px rgba(37, 99, 235, 0.3), 0 6px 16px -8px rgba(37, 99, 235, 0.6); }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-ink); }
+    .btn-secondary { background: #fff; color: var(--ink); border-color: var(--line-strong); }
+    .btn-secondary:hover:not(:disabled) { background: #f9fafb; }
+    .btn-lg { width: 100%; padding: 14px 20px; font-size: 17px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-link { background: none; border: 0; padding: 0; color: var(--blue-ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+    /* Drop zone */
+    .drop { border: 2px dashed var(--line-strong); border-radius: 12px; background: #f9fafb; padding: 44px 24px; text-align: center; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+    .drop:hover, .card.dragging .drop { border-color: var(--blue); background: var(--blue-soft); }
+    .drop-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 14px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; color: var(--blue); box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06); }
+    .drop-title { font-size: 19px; font-weight: 700; }
+    .drop-or { color: var(--ink-2); margin: 6px 0 14px; }
+    .drop .btn-primary { padding: 12px 28px; font-size: 17px; }
+    .privacy { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--ink-2); font-size: 14px; }
+    .sample { margin-top: 16px; text-align: center; font-size: 15px; color: var(--ink-2); }
+    .card.dragging { outline: 3px solid rgba(37, 99, 235, 0.35); outline-offset: 4px; }
+
+    /* Messages */
+    .msg { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; font-size: 15px; border: 1px solid; margin-top: 14px; }
+    .msg svg { margin-top: 2px; }
+    .msg-info { background: var(--blue-soft); border-color: var(--blue-line); color: #1e3a8a; }
+    .msg-warn { background: var(--amber-soft); border-color: var(--amber-line); color: #78350f; }
+    .msg-error { background: var(--red-soft); border-color: var(--red-line); color: #7f1d1d; }
+    .msg .btn-link { color: inherit; font-weight: 600; }
+
+    /* File row */
+    .file-row { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #f9fafb; }
+    .file-badge { width: 44px; height: 44px; border-radius: 10px; background: var(--red-soft); border: 1px solid var(--red-line); color: var(--red); display: grid; place-items: center; font-size: 12px; font-weight: 800; letter-spacing: 0.02em; flex: none; }
+    .file-info { min-width: 0; flex: 1; }
+    .file-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-meta { color: var(--ink-2); font-size: 14px; }
+    .file-row .btn { padding: 8px 12px; font-size: 15px; }
+
+    /* Fields */
+    .bare { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .field { border: 0; padding: 0; margin: 28px 0 0; min-width: 0; }
+    .field legend { padding: 0; font-weight: 700; font-size: 17px; margin-bottom: 12px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; font-variant-numeric: tabular-nums; }
+    .chip:hover:not(:disabled) { border-color: var(--blue); }
+    .chip[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-ink); }
+    .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+    .custom { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+    .custom-label { color: var(--ink-2); font-size: 15px; }
+    .size-input { display: flex; align-items: stretch; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; }
+    .size-input:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+    .size-input input { width: 120px; border: 0; padding: 10px 12px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; outline: none; background: transparent; }
+    .seg { display: flex; padding: 4px; gap: 2px; background: #f3f4f6; border-left: 1px solid var(--line); }
+    .seg button { border: 0; background: transparent; padding: 4px 12px; border-radius: 6px; font-weight: 700; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(17, 24, 39, 0.12); }
+    .hint { margin-top: 10px; color: var(--ink-2); font-size: 15px; }
+
+    .options { display: grid; gap: 10px; }
+    .option { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 12px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+    .option:hover { border-color: var(--blue); }
+    .option:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
+    .option input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--blue); flex: none; }
+    .option-title { font-weight: 650; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .option-desc { display: block; color: var(--ink-2); font-size: 15px; }
+    .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--blue); color: #fff; }
+    .note { margin-top: 10px; color: var(--ink-2); font-size: 14px; }
+
+    details.more { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+    details.more summary { cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+    details.more summary::-webkit-details-marker { display: none; }
+    details.more summary svg { transition: transform 0.2s var(--ease); }
+    details.more[open] summary svg { transform: rotate(90deg); }
+    .switch-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 14px; cursor: pointer; }
+    .switch-row small { display: block; color: var(--ink-2); font-size: 14px; }
+    .switch { appearance: none; -webkit-appearance: none; width: 40px; height: 24px; border-radius: 999px; background: var(--line-strong); position: relative; cursor: pointer; flex: none; margin: 2px 0 0; transition: background-color 0.2s; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform 0.2s var(--ease); }
+    .switch:checked { background: var(--blue); }
+    .switch:checked::after { transform: translateX(16px); }
+
+    .compress-area { margin-top: 26px; }
+    .progress { margin-top: 14px; }
+    .progress-top { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-bottom: 8px; }
+    .progress-top span:first-child { color: var(--ink-2); }
+    .progress-track { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0; background: var(--blue); border-radius: 999px; transition: width 0.35s var(--ease); }
+    .progress .btn-link { margin-top: 10px; font-size: 15px; }
+
+    /* Result */
+    .result { margin-top: 24px; padding: 20px; border-radius: 12px; border: 1px solid; animation: rise 0.5s var(--ease); }
+    .result.ok { background: var(--green-soft); border-color: var(--green-line); }
+    .result.warn { background: var(--amber-soft); border-color: var(--amber-line); }
+    .result-title:focus { outline: none; }
+    .result-title { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
+    .result.ok .result-title svg { color: var(--green); }
+    .result.warn .result-title svg { color: var(--amber); }
+    .sizes { display: flex; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+    .size-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+    .size-value { display: block; font-size: 28px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .sizes > svg { color: var(--ink-2); }
+    .pill { margin-left: auto; font-weight: 700; font-size: 15px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .result-note { margin-top: 12px; color: var(--ink-2); font-size: 15px; }
+    .result .btn-lg { margin-top: 18px; }
+    .result .btn-lg + .btn-lg { margin-top: 10px; }
+    .saved-as { margin-top: 10px; text-align: center; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+    /* Compare */
+    .compare { margin-top: 24px; }
+    .compare-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .compare-head h2 { font-size: 19px; }
+    .compare-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pager { display: flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+    .pager button { border: 0; background: #fff; padding: 6px 10px; cursor: pointer; display: grid; place-items: center; }
+    .pager button:hover:not(:disabled) { background: #f3f4f6; }
+    .pager button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .pager span { padding: 0 10px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .compare .seg { border: 1px solid var(--line-strong); border-radius: 10px; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .compare-grid { grid-template-columns: 1fr; } }
+    .pane-label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+    .pane-frame { background: #e5e7eb; border-radius: 10px; padding: 12px; overflow: auto; max-height: 640px; display: flex; justify-content: center; align-items: flex-start; }
+    .pane-frame canvas { display: block; background: #fff; box-shadow: 0 1px 3px rgba(17, 24, 39, 0.15); }
+    .pane-frame.fit canvas { max-width: 100%; height: auto; }
+    details.log { margin-top: 18px; font-size: 14px; }
+    details.log summary { cursor: pointer; color: var(--ink-2); font-weight: 600; }
+    .log-body { margin-top: 10px; background: #111827; color: #e5e7eb; border-radius: 10px; padding: 12px 14px; font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; max-height: 220px; overflow: auto; }
+    .log-body .hit { color: #86efac; }
+
+    /* How it works + FAQ */
+    .section { margin-top: 56px; }
+    .section h2 { font-size: 22px; letter-spacing: -0.015em; margin-bottom: 18px; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    @media (max-width: 640px) { .steps { grid-template-columns: 1fr; gap: 16px; } }
+    .steps li { display: flex; gap: 12px; }
+    .step-n { width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 14px; display: grid; place-items: center; flex: none; }
+    .steps b { display: block; }
+    .steps p { color: var(--ink-2); font-size: 15px; }
+    .faq details { border-top: 1px solid var(--line-strong); padding: 14px 0; }
+    .faq details:last-child { border-bottom: 1px solid var(--line-strong); }
+    .faq summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg) translateY(-3px); transition: transform 0.2s var(--ease); flex: none; }
+    .faq details[open] summary::after { transform: rotate(-135deg) translateY(-3px); }
+    .faq details p { margin-top: 8px; color: var(--ink-2); max-width: 65ch; }
+
+    footer { border-top: 1px solid var(--line); background: var(--card); }
+    footer .inner { max-width: 1040px; margin: 0 auto; padding: 24px 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l3 3 3-3"/></svg>
+        </span>
+        PDF Size Compressor
+      </a>
+      <a class="gh-link" href="https://github.com/Muhammad-Fahad-Khan/PDF-Size-Compressor" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="intro">
+        <h1>Compress a PDF to an exact size</h1>
+        <p>Pick a limit like 200&nbsp;KB or 1&nbsp;MB and get a PDF that fits.<br /> Free, and your file never leaves your device.</p>
+      </div>
+
+      <section class="card" id="toolCard" aria-label="PDF compressor">
+        <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
+
+        <!-- Step 1: choose a file -->
+        <div id="uploadView">
+          <div class="drop" id="dropZone">
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+            </div>
+            <p class="drop-title">Drop your PDF here</p>
+            <p class="drop-or">or</p>
+            <button type="button" class="btn btn-primary" id="chooseBtn">Choose PDF</button>
+            <div>
+              <span class="privacy">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                Your file never leaves this device.
+              </span>
+            </div>
+          </div>
+          <p class="sample">No PDF handy? <button type="button" class="btn-link" id="sampleBtn">Try a sample PDF</button></p>
+        </div>
+
+        <p id="fileError" class="msg msg-error" role="alert" hidden></p>
+
+        <!-- Step 2: choose size and quality -->
+        <div id="settingsView" hidden>
+          <fieldset class="bare" id="settingsFields">
+            <div class="file-row">
+              <span class="file-badge" aria-hidden="true">PDF</span>
+              <div class="file-info">
+                <div class="file-name" id="fileName">document.pdf</div>
+                <div class="file-meta num" id="fileMeta">0 KB · 1 page</div>
+              </div>
+              <button type="button" class="btn btn-secondary" id="changeFileBtn">Change</button>
+            </div>
+
+            <fieldset class="field">
+              <legend>Make it smaller than</legend>
+              <div class="presets" id="presets">
+                <button type="button" class="chip" data-val="100" data-unit="KB">100 KB</button>
+                <button type="button" class="chip" data-val="200" data-unit="KB">200 KB</button>
+                <button type="button" class="chip" data-val="500" data-unit="KB">500 KB</button>
+                <button type="button" class="chip" data-val="1" data-unit="MB">1 MB</button>
+                <button type="button" class="chip" data-val="2" data-unit="MB">2 MB</button>
+                <button type="button" class="chip" data-val="5" data-unit="MB">5 MB</button>
+              </div>
+              <div class="custom">
+                <label class="custom-label" for="targetInput">or type a size</label>
+                <div class="size-input">
+                  <input id="targetInput" type="number" inputmode="decimal" min="1" step="any" value="250" />
+                  <div class="seg" role="group" aria-label="Unit">
+                    <button type="button" data-unit="KB" aria-pressed="true">KB</button>
+                    <button type="button" data-unit="MB" aria-pressed="false">MB</button>
+                  </div>
+                </div>
+              </div>
+              <p class="hint num" id="targetHint"></p>
+              <div id="targetAdvice" class="msg" hidden></div>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend>Quality</legend>
+              <div class="options">
+                <label class="option">
+                  <input type="radio" name="strategy" value="color" checked />
+                  <span>
+                    <span class="option-title">Color <span class="tag">Recommended</span></span>
+                    <span class="option-desc">Best for most documents, photos and charts.</span>
+                  </span>
+                </label>
+                <label class="option">
+                  <input type="radio" name="strategy" value="grayscale" />
+                  <span>
+                    <span class="option-title">Black &amp; white</span>
+                    <span class="option-desc">Smallest files with the sharpest text. Great for scans, IDs and forms.</span>
+                  </span>
+                </label>
+                <label class="option">
+                  <input type="radio" name="strategy" value="lossless" />
+                  <span>
+                    <span class="option-title">No quality loss</span>
+                    <span class="option-desc">Keeps text sharp and selectable, but the file may not get much smaller.</span>
+                  </span>
+                </label>
+              </div>
+              <p class="note">Color and Black &amp; white save each page as an image, so text can no longer be selected or searched.</p>
+            </fieldset>
+
+            <details class="more">
+              <summary>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                More options
+              </summary>
+              <label class="switch-row">
+                <span>Remove hidden info<small>Deletes the author, title and other details stored inside the file.</small></span>
+                <input type="checkbox" role="switch" class="switch" id="stripMetaToggle" checked />
+              </label>
+              <label class="switch-row">
+                <span>Stay safely under the limit<small>Aims slightly below your size (about 98%) so upload forms never reject it.</small></span>
+                <input type="checkbox" role="switch" class="switch" id="strictToggle" checked />
+              </label>
+            </details>
+          </fieldset>
+
+          <div class="compress-area">
+            <button type="button" class="btn btn-primary btn-lg" id="compressBtn">Compress PDF</button>
+            <div class="progress" id="progress" hidden>
+              <div class="progress-top"><span id="progressText" aria-live="polite">Starting…</span><span class="num" id="progressPct">0%</span></div>
+              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+              <button type="button" class="btn-link" id="cancelBtn">Cancel</button>
+            </div>
+            <p id="compressError" class="msg msg-error" role="alert" hidden></p>
+          </div>
+
+          <!-- Step 3: result -->
+          <div class="result" id="result" hidden>
+            <h2 class="result-title" id="resultTitle" tabindex="-1">
+              <svg id="resultIconOk" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>
+              <svg id="resultIconWarn" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+              <span id="resultTitleText">Done</span>
+            </h2>
+            <div class="sizes">
+              <div><span class="size-label">Before</span><span class="size-value" id="sizeBefore">—</span></div>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+              <div><span class="size-label">After</span><span class="size-value" id="sizeAfter">—</span></div>
+              <span class="pill" id="reductionPill">—</span>
+            </div>
+            <p class="result-note" id="resultNote"></p>
+            <button type="button" class="btn btn-primary btn-lg" id="retryBtn" hidden>Try Black &amp; white</button>
+            <button type="button" class="btn btn-primary btn-lg" id="downloadBtn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+              <span id="downloadLabel">Download PDF</span>
+            </button>
+            <p class="saved-as">Saves as <strong id="outName">document-compressed.pdf</strong></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Before / after page compare -->
+    <section class="card wrap compare" id="compare" hidden aria-label="Compare pages">
+      <div class="compare-head">
+        <h2>Check the quality</h2>
+        <div class="compare-controls">
+          <div class="pager">
+            <button type="button" id="prevPageBtn" aria-label="Previous page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <span id="pageIndicator">Page 1 of 1</span>
+            <button type="button" id="nextPageBtn" aria-label="Next page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="seg" role="group" aria-label="Zoom">
+            <button type="button" data-zoom="fit" aria-pressed="true">Fit</button>
+            <button type="button" data-zoom="100" aria-pressed="false">Zoom in</button>
+          </div>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div>
+          <div class="pane-label"><span>Original</span><span class="num" id="origLabel"></span></div>
+          <div class="pane-frame fit"><canvas id="originalCanvas"></canvas></div>
+        </div>
+        <div>
+          <div class="pane-label"><span>Compressed</span><span class="num" id="compLabel"></span></div>
+          <div class="pane-frame fit"><canvas id="compressedCanvas"></canvas></div>
+        </div>
+      </div>
+      <details class="log">
+        <summary>Technical details</summary>
+        <div class="log-body" id="passLog"></div>
+      </details>
+    </section>
+
+    <div class="wrap">
+      <section class="section" aria-labelledby="howTitle">
+        <h2 id="howTitle">How it works</h2>
+        <ol class="steps">
+          <li><span class="step-n">1</span><div><b>Choose your PDF</b><p>Drop it in or pick it from your device.</p></div></li>
+          <li><span class="step-n">2</span><div><b>Pick a size</b><p>Use a common limit or type the exact size your form asks for.</p></div></li>
+          <li><span class="step-n">3</span><div><b>Download</b><p>Get a PDF under your limit, ready to upload or email.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="section faq" aria-labelledby="faqTitle">
+        <h2 id="faqTitle">Questions</h2>
+        <details>
+          <summary>Is my file uploaded anywhere?</summary>
+          <p>No. Everything happens inside your browser on your own device. The file is never sent to a server, so it stays private.</p>
+        </details>
+        <details>
+          <summary>Is it really free?</summary>
+          <p>Yes. No sign-up, no watermark, no limits. The code is open source under the MIT License, so anyone can use, check or improve it.</p>
+        </details>
+        <details>
+          <summary>Why can't it reach my size?</summary>
+          <p>Very small limits for many pages leave only a few kilobytes per page. Try Black &amp; white, which makes the smallest files, or pick a slightly larger size.</p>
+        </details>
+        <details>
+          <summary>Why can't I select text after compressing?</summary>
+          <p>Color and Black &amp; white save each page as an image to hit your size. If you need selectable text, choose No quality loss.</p>
+        </details>
+        <details>
+          <summary>Does it work with password-protected PDFs?</summary>
+          <p>Not yet. Remove the password first, then compress the unlocked copy.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="inner">
+      <span>Free and open source under the MIT License. Made by MFK.</span>
+      <a href="https://github.com/Muhammad-Fahad-Khan/PDF-Size-Compressor" target="_blank" rel="noopener">View the code on GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      originalBytes: null,
+      originalFilename: 'document.pdf',
+      pageCount: 0,
+      originalPdfDoc: null,
+      compressedBytes: null,
+      compressedPdfDoc: null,
+      compressedDownloadUrl: null,
+      targetValue: 250,
+      targetUnit: 'KB',
+      strategy: 'color',
+      stripMetadata: true,
+      strictCeiling: true,
+      currentPage: 1,
+      zoomMode: 'fit',
+      isCompressing: false,
+      cancelRequested: false,
+      passLogs: [],
+    };
+
+    /* ---------- Helpers ---------- */
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
+      // Unary + drops trailing zeros: 200.0 -> 200
+      if (bytes < 1024 * 1024) return `${+(bytes / 1024).toFixed(1)} KB`;
+      return `${+(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function getTargetBytes() {
+      const val = Math.max(1, parseFloat(state.targetValue) || 250);
+      return state.targetUnit === 'MB' ? Math.round(val * 1024 * 1024) : Math.round(val * 1024);
+    }
+
+    function getCompressedFilename() {
+      const base = state.originalFilename.replace(/\.pdf$/i, '') || 'document';
+      return `${base}-compressed.pdf`;
+    }
+
+    function showMessage(el, text) {
+      el.textContent = text;
+      el.hidden = !text;
+    }
+
+    /* ---------- Sample PDF (3 pages, built with pdf-lib) ---------- */
+    async function generateRichSamplePdfBytes() {
+      const { PDFDocument, rgb, StandardFonts } = PDFLib;
+      const pdfDoc = await PDFDocument.create();
+      const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+      const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+      const createGraphicPng = async (variant) => {
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 540;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 960, 540);
+        if (variant === 0) {
+          grad.addColorStop(0, '#312e81'); grad.addColorStop(0.5, '#4f46e5'); grad.addColorStop(1, '#0ea5e9');
+        } else if (variant === 1) {
+          grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#1e293b'); grad.addColorStop(1, '#059669');
+        } else {
+          grad.addColorStop(0, '#4c1d95'); grad.addColorStop(0.5, '#7c3aed'); grad.addColorStop(1, '#ec4899');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 960, 540);
+        for (let i = 0; i < 18; i++) {
+          const barH = 90 + Math.sin(i * 0.7 + variant) * 140 + i * 11;
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.14 + (i % 4) * 0.06})`;
+          ctx.fillRect(48 + i * 48, 500 - barH, 32, barH);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        for (let x = 0; x <= 960; x += 20) {
+          const y = 260 + Math.sin(x * 0.012 + variant * 1.5) * 95;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        const bin = atob(c.toDataURL('image/png').split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return pdfDoc.embedPng(bytes);
+      };
+
+      const pageTitles = [
+        'Annual Performance Report',
+        'Quarterly Metrics Overview',
+        'Appendix: Checks and Notes',
+      ];
+
+      for (let p = 0; p < 3; p++) {
+        const page = pdfDoc.addPage([595.28, 841.89]);
+        const { width, height } = page.getSize();
+        page.drawRectangle({ x: 0, y: height - 115, width, height: 115, color: rgb(0.15, 0.39, 0.92) });
+        page.drawText(`PAGE 0${p + 1}  |  SAMPLE DOCUMENT`, { x: 44, y: height - 42, size: 9.5, font: fontBold, color: rgb(0.78, 0.86, 0.99) });
+        page.drawText(pageTitles[p], { x: 44, y: height - 74, size: 19, font: fontBold, color: rgb(1, 1, 1) });
+
+        const chartImg = await createGraphicPng(p);
+        page.drawImage(chartImg, { x: 44, y: height - 415, width: width - 88, height: 270 });
+
+        let cursorY = height - 452;
+        const paragraphs = [
+          '1. This sample document mixes a large color image with small text, like a real report, so you can see how compression affects both.',
+          '2. Upload forms for jobs, visas and universities often set strict limits such as 200 KB, 250 KB or 500 KB. Pick one and press Compress.',
+          '3. After compressing, use the Check the quality view below the result to compare this page before and after.',
+        ];
+        for (const para of paragraphs) {
+          let line = '';
+          for (const word of para.split(' ')) {
+            const testLine = line ? `${line} ${word}` : word;
+            if (fontRegular.widthOfTextAtSize(testLine, 10.5) > width - 88) {
+              page.drawText(line, { x: 44, y: cursorY, size: 10.5, font: fontRegular, color: rgb(0.12, 0.16, 0.23) });
+              cursorY -= 16;
+              line = word;
+            } else {
+              line = testLine;
+            }
+          }
+          if (line) {
+            page.drawText(line, { x: 44, y: cursorY, size: 10.5, font: fontRegular, color: rgb(0.12, 0.16, 0.23) });
+            cursorY -= 26;
+          }
+        }
+
+        page.drawRectangle({ x: 44, y: 72, width: width - 88, height: 92, color: rgb(0.96, 0.97, 0.98), borderColor: rgb(0.88, 0.91, 0.94), borderWidth: 1 });
+        page.drawText('Fine print test', { x: 58, y: 142, size: 10.5, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
+        page.drawText(`Section ${p + 1}   •   Small text helps you judge sharpness after compressing.`, { x: 58, y: 118, size: 9.2, font: fontRegular, color: rgb(0.28, 0.33, 0.41) });
+        page.drawText('Use Zoom in on the compare view to read this line.', { x: 58, y: 94, size: 9.2, font: fontBold, color: rgb(0.15, 0.39, 0.92) });
+      }
+
+      pdfDoc.setTitle('Sample Report');
+      pdfDoc.setAuthor('PDF Size Compressor');
+      return await pdfDoc.save({ useObjectStreams: false });
+    }
+
+    /* ---------- Load a PDF ---------- */
+    async function loadPdfDocumentBytes(bytes, filename) {
+      let pdfProxy;
+      try {
+        // Clone buffer so the pdf.js worker transfer doesn't detach our copy
+        pdfProxy = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+      } catch (err) {
+        console.error(err);
+        showMessage($('fileError'), err && err.name === 'PasswordException'
+          ? 'This PDF is password-protected. Remove the password first, then try again.'
+          : 'This file could not be opened. It may be damaged or not a real PDF.');
+        return;
+      }
+
+      if (state.originalPdfDoc) state.originalPdfDoc.destroy();
+      clearResult();
+      state.originalBytes = bytes;
+      state.originalFilename = filename;
+      state.pageCount = pdfProxy.numPages;
+      state.originalPdfDoc = pdfProxy;
+      state.currentPage = 1;
+
+      showMessage($('fileError'), '');
+      $('fileName').textContent = filename;
+      $('fileName').title = filename;
+      $('fileMeta').textContent = `${formatBytes(bytes.length)} · ${pdfProxy.numPages} page${pdfProxy.numPages > 1 ? 's' : ''}`;
+      $('outName').textContent = getCompressedFilename();
+
+      // Suggest a sensible target (~45% of original) when the current one is already bigger than the file
+      if (getTargetBytes() >= bytes.length && bytes.length > 40 * 1024) {
+        state.targetUnit = 'KB';
+        state.targetValue = Math.max(25, Math.round((bytes.length * 0.45) / 1024 / 10) * 10);
+        $('targetInput').value = state.targetValue;
+      }
+
+      $('uploadView').hidden = true;
+      $('settingsView').hidden = false;
+      syncTargetUI();
+    }
+
+    function clearResult() {
+      if (state.compressedDownloadUrl) URL.revokeObjectURL(state.compressedDownloadUrl);
+      if (state.compressedPdfDoc) state.compressedPdfDoc.destroy();
+      state.compressedDownloadUrl = null;
+      state.compressedBytes = null;
+      state.compressedPdfDoc = null;
+      $('result').hidden = true;
+      $('compare').hidden = true;
+      $('compressBtn').classList.replace('btn-secondary', 'btn-primary');
+      showMessage($('compressError'), '');
+    }
+
+    /* ---------- Compare view ---------- */
+    async function renderPageInto(pdfDoc, pageNum, canvas, scale) {
+      const page = await pdfDoc.getPage(pageNum);
+      const viewport = page.getViewport({ scale });
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+    }
+
+    async function renderInspectorPages() {
+      if (!state.originalPdfDoc || !state.compressedPdfDoc) return;
+      const pageNum = Math.min(Math.max(1, state.currentPage), state.pageCount);
+      state.currentPage = pageNum;
+      $('pageIndicator').textContent = `Page ${pageNum} of ${state.pageCount}`;
+      $('prevPageBtn').disabled = pageNum <= 1;
+      $('nextPageBtn').disabled = pageNum >= state.pageCount;
+
+      const zoomed = state.zoomMode === '100';
+      const scale = zoomed ? 2 : 1.2;
+      document.querySelectorAll('.pane-frame').forEach((f) => f.classList.toggle('fit', !zoomed));
+      await renderPageInto(state.originalPdfDoc, pageNum, $('originalCanvas'), scale);
+      await renderPageInto(state.compressedPdfDoc, pageNum, $('compressedCanvas'), scale);
+    }
+
+    /* ---------- Compression engine ---------- */
+    function appendPassLog(message, highlight = false) {
+      state.passLogs.push({ message, highlight });
+      const line = document.createElement('div');
+      if (highlight) line.className = 'hit';
+      line.textContent = `> ${message}`;
+      $('passLog').appendChild(line);
+    }
+
+    function updateProgressUI(pct, label) {
+      $('progressFill').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      $('progressPct').textContent = `${Math.round(pct)}%`;
+      $('progressText').textContent = label;
+    }
+
+    async function runLosslessCleanup(srcBytes, stripMeta) {
+      const { PDFDocument } = PDFLib;
+      const doc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
+      if (stripMeta) {
+        doc.setTitle('');
+        doc.setAuthor('');
+        doc.setSubject('');
+        doc.setKeywords([]);
+        doc.setProducer('');
+        doc.setCreator('');
+      }
+      return await doc.save({ useObjectStreams: true });
+    }
+
+    async function renderPagesAtScale(pdfProxy, dpiScale, isGrayscale, onPageProgress) {
+      const canvases = [];
+      for (let p = 1; p <= pdfProxy.numPages; p++) {
+        if (state.cancelRequested) throw new Error('CANCELLED');
+        const page = await pdfProxy.getPage(p);
+        const viewport = page.getViewport({ scale: dpiScale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(viewport.width));
+        canvas.height = Math.max(1, Math.round(viewport.height));
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        if (isGrayscale) {
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            // Perceptual BT.709 luminance + gentle contrast boost for crisp text
+            let lum = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+            lum = lum < 128 ? lum * 0.92 : Math.min(255, lum * 1.04);
+            d[i] = d[i + 1] = d[i + 2] = lum;
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+
+        canvases.push({ canvas, origWidthPt: viewport.width / dpiScale, origHeightPt: viewport.height / dpiScale });
+        if (onPageProgress) onPageProgress(p, pdfProxy.numPages);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      return canvases;
+    }
+
+    async function assemblePdfFromCanvases(renderedPages, jpegQuality, stripMeta) {
+      const { PDFDocument } = PDFLib;
+      const outDoc = await PDFDocument.create();
+      if (!stripMeta) outDoc.setProducer('PDF Size Compressor');
+
+      for (let i = 0; i < renderedPages.length; i++) {
+        if (state.cancelRequested) throw new Error('CANCELLED');
+        const item = renderedPages[i];
+        const bin = atob(item.canvas.toDataURL('image/jpeg', jpegQuality).split(',')[1]);
+        const jpgBytes = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) jpgBytes[k] = bin.charCodeAt(k);
+        const embeddedJpg = await outDoc.embedJpg(jpgBytes);
+        const page = outDoc.addPage([item.origWidthPt, item.origHeightPt]);
+        page.drawImage(embeddedJpg, { x: 0, y: 0, width: item.origWidthPt, height: item.origHeightPt });
+      }
+      return await outDoc.save({ useObjectStreams: true });
+    }
+
+    async function executeTargetCompression() {
+      if (!state.originalBytes || !state.originalPdfDoc || state.isCompressing) return;
+
+      clearResult();
+      state.isCompressing = true;
+      state.cancelRequested = false;
+      state.passLogs = [];
+      $('passLog').innerHTML = '';
+
+      const compressBtn = $('compressBtn');
+      compressBtn.disabled = true;
+      compressBtn.textContent = 'Compressing…';
+      $('settingsFields').disabled = true;
+      $('progress').hidden = false;
+
+      const targetBytes = getTargetBytes();
+      const ceilingBytes = state.strictCeiling ? Math.floor(targetBytes * 0.985) : targetBytes;
+      const isGrayscale = state.strategy === 'grayscale';
+
+      let bestUnderCandidate = null;
+      let smallestOverallCandidate = null;
+      const recordCandidate = (bytes, dpiScale, quality, modeLabel) => {
+        const cand = { bytes, dpiScale, quality, modeLabel };
+        if (!smallestOverallCandidate || bytes.length < smallestOverallCandidate.bytes.length) smallestOverallCandidate = cand;
+        if (bytes.length <= ceilingBytes && (!bestUnderCandidate || bytes.length > bestUnderCandidate.bytes.length)) bestUnderCandidate = cand;
+      };
+
+      try {
+        // Pass 1: lossless structural cleanup
+        updateProgressUI(10, 'Tidying up the file…');
+        const losslessBytes = await runLosslessCleanup(state.originalBytes, state.stripMetadata);
+        const losslessRatio = ((1 - losslessBytes.length / state.originalBytes.length) * 100).toFixed(1);
+        appendPassLog(`Pass 1 [lossless]: ${formatBytes(losslessBytes.length)} (${losslessRatio}% reduction)`, losslessBytes.length <= ceilingBytes);
+        recordCandidate(losslessBytes, 0, 1.0, 'Lossless');
+
+        if (state.strategy === 'lossless') {
+          bestUnderCandidate = { bytes: losslessBytes, dpiScale: 0, quality: 1.0, modeLabel: 'Lossless' };
+        } else if (losslessBytes.length <= ceilingBytes && losslessBytes.length >= ceilingBytes * 0.65) {
+          appendPassLog('Target reached losslessly, text kept as text.', true);
+        } else if (losslessBytes.length > ceilingBytes) {
+          // Pick a starting DPI tier from the per-page byte budget
+          const bytesPerPageBudget = ceilingBytes / Math.max(1, state.pageCount);
+          const dpiTiers = [1.85, 1.5, 1.25, 1.05, 0.88, 0.72, 0.58, 0.45, 0.34];
+          let startTierIdx = 0;
+          if (bytesPerPageBudget < 18 * 1024) startTierIdx = 6;
+          else if (bytesPerPageBudget < 35 * 1024) startTierIdx = 5;
+          else if (bytesPerPageBudget < 65 * 1024) startTierIdx = 4;
+          else if (bytesPerPageBudget < 110 * 1024) startTierIdx = 3;
+          else if (bytesPerPageBudget < 190 * 1024) startTierIdx = 2;
+          else if (bytesPerPageBudget < 320 * 1024) startTierIdx = 1;
+
+          let passNum = 1;
+          let converged = false;
+          for (let tIdx = startTierIdx; tIdx < dpiTiers.length && !converged; tIdx++) {
+            const dpiScale = dpiTiers[tIdx];
+            const effectiveDpi = Math.round(72 * dpiScale);
+            const renderedPages = await renderPagesAtScale(state.originalPdfDoc, dpiScale, isGrayscale, (p, total) => {
+              updateProgressUI(20 + (p / total) * 30, `Preparing page ${p} of ${total}…`);
+            });
+
+            // Probe the lowest practical quality first to check this resolution can fit at all
+            passNum++;
+            const minProbeBytes = await assemblePdfFromCanvases(renderedPages, 0.24, state.stripMetadata);
+            appendPassLog(`Pass ${passNum} [${effectiveDpi} DPI @ 24% quality]: ${formatBytes(minProbeBytes.length)}`, minProbeBytes.length <= ceilingBytes);
+            recordCandidate(minProbeBytes, dpiScale, 0.24, `${effectiveDpi} DPI, 24% quality`);
+            if (minProbeBytes.length > ceilingBytes) continue;
+
+            // Binary search JPEG quality in [0.24, 0.92]
+            let lowQ = 0.24;
+            let highQ = 0.92;
+            for (let iter = 0; iter < 5; iter++) {
+              if (state.cancelRequested) throw new Error('CANCELLED');
+              const midQ = Number(((lowQ + highQ) * 0.5).toFixed(3));
+              passNum++;
+              updateProgressUI(55 + ((iter + 1) / 5) * 40, `Finding the best quality that fits (try ${iter + 1} of 5)…`);
+              const trialBytes = await assemblePdfFromCanvases(renderedPages, midQ, state.stripMetadata);
+              const fits = trialBytes.length <= ceilingBytes;
+              appendPassLog(`Pass ${passNum} [${effectiveDpi} DPI @ ${Math.round(midQ * 100)}% quality]: ${formatBytes(trialBytes.length)} ${fits ? 'fits' : 'over'}`, fits);
+              recordCandidate(trialBytes, dpiScale, midQ, `${effectiveDpi} DPI, ${Math.round(midQ * 100)}% quality`);
+              if (fits) {
+                lowQ = midQ;
+                // Stop early once inside 92%-100% of the ceiling
+                if (trialBytes.length >= ceilingBytes * 0.92) { converged = true; break; }
+              } else {
+                highQ = midQ;
+              }
+            }
+            if (bestUnderCandidate) converged = true;
+          }
+        }
+
+        const winner = bestUnderCandidate || smallestOverallCandidate;
+        if (!winner) throw new Error('No output generated');
+        updateProgressUI(100, 'Finishing…');
+
+        state.compressedBytes = winner.bytes;
+        state.compressedDownloadUrl = URL.createObjectURL(new Blob([winner.bytes], { type: 'application/pdf' }));
+        state.compressedPdfDoc = await pdfjsLib.getDocument({ data: winner.bytes.slice(0) }).promise;
+        appendPassLog(`Result: ${formatBytes(winner.bytes.length)} (${winner.modeLabel})`, true);
+
+        showResult(winner, targetBytes);
+      } catch (err) {
+        if (!(err && err.message === 'CANCELLED')) {
+          console.error(err);
+          showMessage($('compressError'), 'Something went wrong while compressing. Try again, or try a different quality option.');
+        }
+      } finally {
+        state.isCompressing = false;
+        compressBtn.disabled = false;
+        compressBtn.textContent = 'Compress PDF';
+        $('settingsFields').disabled = false;
+        $('progress').hidden = true;
+        updateProgressUI(0, 'Starting…');
+      }
+    }
+
+    function showResult(winner, targetBytes) {
+      const origLen = state.originalBytes.length;
+      const outLen = winner.bytes.length;
+      const fits = outLen <= targetBytes;
+      const result = $('result');
+
+      result.className = `result ${fits ? 'ok' : 'warn'}`;
+      $('resultIconOk').style.display = fits ? '' : 'none';
+      $('resultIconWarn').style.display = fits ? 'none' : '';
+      $('resultTitleText').textContent = fits
+        ? `Done! Your PDF is under ${formatBytes(targetBytes)}`
+        : `Couldn't get under ${formatBytes(targetBytes)}`;
+      $('sizeBefore').textContent = formatBytes(origLen);
+      $('sizeAfter').textContent = formatBytes(outLen);
+      $('reductionPill').textContent = outLen < origLen
+        ? `${((1 - outLen / origLen) * 100).toFixed(0)}% smaller`
+        : 'Same size';
+      $('reductionPill').hidden = !fits;
+
+      // When the limit was missed, lead with the fix and demote the download
+      const retryStrategy = fits ? null : { color: 'grayscale', lossless: 'color' }[state.strategy];
+      const retryBtn = $('retryBtn');
+      retryBtn.hidden = !retryStrategy;
+      if (retryStrategy) {
+        retryBtn.textContent = retryStrategy === 'grayscale' ? 'Try Black & white' : 'Try Color';
+        retryBtn.dataset.strategy = retryStrategy;
+      }
+      $('downloadBtn').classList.toggle('btn-primary', !retryStrategy);
+      $('downloadBtn').classList.toggle('btn-secondary', !!retryStrategy);
+      $('downloadLabel').textContent = fits ? 'Download PDF' : `Download anyway (${formatBytes(outLen)})`;
+
+      let note;
+      if (!fits && state.strategy === 'lossless') {
+        note = 'No quality loss can only tidy the file. Choose Color or Black & white to make it smaller.';
+      } else if (!fits) {
+        note = state.strategy === 'grayscale'
+          ?'This is the smallest it can go. Try a larger size.'
+          : 'This is the smallest it can go in color. Try Black & white, or a larger size.';
+      } else if (winner.dpiScale === 0) {
+        note = 'Text is still sharp and selectable.';
+      } else {
+        note = 'Pages were saved as images, so text can no longer be selected. Check the quality below.';
+      }
+      $('resultNote').textContent = note;
+      $('outName').textContent = getCompressedFilename();
+      $('origLabel').textContent = formatBytes(origLen);
+      $('compLabel').textContent = formatBytes(outLen);
+
+      result.hidden = false;
+      $('compare').hidden = false;
+      // Download is now the main action; Compress steps back
+      $('compressBtn').classList.replace('btn-primary', 'btn-secondary');
+      state.currentPage = 1;
+      renderInspectorPages();
+      $('resultTitle').focus({ preventScroll: true });
+      result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    }
+
+    /* ---------- Target size UI ---------- */
+    function syncTargetUI() {
+      document.querySelectorAll('.size-input .seg button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.unit === state.targetUnit));
+      });
+      const orig = state.originalBytes ? state.originalBytes.length : Infinity;
+      document.querySelectorAll('#presets .chip').forEach((chip) => {
+        const val = Number(chip.dataset.val);
+        const bytes = chip.dataset.unit === 'MB' ? val * 1024 * 1024 : val * 1024;
+        chip.disabled = bytes >= orig;
+        chip.title = chip.disabled ? 'Your PDF is already smaller than this' : '';
+        chip.setAttribute('aria-pressed', String(val === Number(state.targetValue) && chip.dataset.unit === state.targetUnit));
+      });
+      updateTargetValidation();
+    }
+
+    function updateTargetValidation() {
+      const advice = $('targetAdvice');
+      if (!state.originalBytes) { advice.hidden = true; return; }
+
+      const targetBytes = getTargetBytes();
+      const origBytes = state.originalBytes.length;
+      const perPageBytes = targetBytes / Math.max(1, state.pageCount);
+      $('targetHint').textContent = `Your PDF is ${formatBytes(origBytes)} now.`;
+
+      if (targetBytes >= origBytes) {
+        advice.className = 'msg msg-info';
+        advice.textContent = `Your PDF is already smaller than ${formatBytes(targetBytes)}. Compressing will only tidy it up.`;
+        advice.hidden = false;
+      } else if (perPageBytes < 14 * 1024 && state.strategy !== 'grayscale') {
+        advice.className = 'msg msg-warn';
+        advice.innerHTML = `<span>That's a very small size for ${state.pageCount} pages. Black &amp; white will look much sharper. <button type="button" class="btn-link" id="useBwBtn">Use Black &amp; white</button></span>`;
+        advice.hidden = false;
+        $('useBwBtn').addEventListener('click', () => {
+          document.querySelector('input[name="strategy"][value="grayscale"]').click();
+        });
+      } else {
+        advice.hidden = true;
+      }
+    }
+
+    function triggerDownloadCompressedPdf() {
+      if (!state.compressedDownloadUrl) return;
+      const a = document.createElement('a');
+      a.href = state.compressedDownloadUrl;
+      a.download = getCompressedFilename();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    /* ---------- Events ---------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!window.PDFLib || !window.pdfjsLib) {
+        showMessage($('fileError'), "The PDF tools couldn't load. Check your internet connection and reload the page.");
+        $('chooseBtn').disabled = true;
+        $('sampleBtn').disabled = true;
+        return;
+      }
+
+      const fileInput = $('fileInput');
+      const toolCard = $('toolCard');
+
+      const handleFile = async (file) => {
+        if (!file) return;
+        if (!file.type.includes('pdf') && !file.name.toLowerCase().endsWith('.pdf')) {
+          showMessage($('fileError'), 'That file is not a PDF. Please choose a file ending in .pdf.');
+          return;
+        }
+        await loadPdfDocumentBytes(new Uint8Array(await file.arrayBuffer()), file.name);
+      };
+
+      $('chooseBtn').addEventListener('click', () => fileInput.click());
+      $('changeFileBtn').addEventListener('click', () => fileInput.click());
+      $('dropZone').addEventListener('click', (e) => {
+        if (!e.target.closest('button')) fileInput.click();
+      });
+      fileInput.addEventListener('change', () => {
+        handleFile(fileInput.files[0]);
+        fileInput.value = '';
+      });
+
+      $('sampleBtn').addEventListener('click', async () => {
+        await loadPdfDocumentBytes(await generateRichSamplePdfBytes(), 'sample-report.pdf');
+      });
+
+      // Drag and drop anywhere on the tool card
+      let dragDepth = 0;
+      toolCard.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; toolCard.classList.add('dragging'); });
+      toolCard.addEventListener('dragover', (e) => e.preventDefault());
+      toolCard.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; toolCard.classList.remove('dragging'); } });
+      toolCard.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        toolCard.classList.remove('dragging');
+        if (!state.isCompressing) handleFile(e.dataTransfer?.files?.[0]);
+      });
+      // Stop a missed drop from navigating away to the PDF
+      window.addEventListener('dragover', (e) => e.preventDefault());
+      window.addEventListener('drop', (e) => e.preventDefault());
+
+      // Target size
+      const targetInput = $('targetInput');
+      targetInput.addEventListener('input', () => {
+        state.targetValue = Math.max(1, parseFloat(targetInput.value) || 1);
+        clearResult();
+        syncTargetUI();
+      });
+      document.querySelectorAll('.size-input .seg button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.targetUnit = btn.dataset.unit;
+          clearResult();
+          syncTargetUI();
+        });
+      });
+      document.querySelectorAll('#presets .chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.targetValue = Number(chip.dataset.val);
+          state.targetUnit = chip.dataset.unit;
+          targetInput.value = state.targetValue;
+          clearResult();
+          syncTargetUI();
+        });
+      });
+
+      // Quality + options
+      document.querySelectorAll('input[name="strategy"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          state.strategy = radio.value;
+          clearResult();
+          updateTargetValidation();
+        });
+      });
+      $('stripMetaToggle').addEventListener('change', (e) => { state.stripMetadata = e.target.checked; clearResult(); });
+      $('strictToggle').addEventListener('change', (e) => { state.strictCeiling = e.target.checked; clearResult(); });
+
+      // Compress, cancel, download
+      $('compressBtn').addEventListener('click', executeTargetCompression);
+      $('cancelBtn').addEventListener('click', () => { state.cancelRequested = true; });
+      $('downloadBtn').addEventListener('click', triggerDownloadCompressedPdf);
+      $('retryBtn').addEventListener('click', () => {
+        document.querySelector(`input[name="strategy"][value="${$('retryBtn').dataset.strategy}"]`).click();
+        executeTargetCompression();
+      });
+
+      // Compare controls
+      $('prevPageBtn').addEventListener('click', () => { state.currentPage--; renderInspectorPages(); });
+      $('nextPageBtn').addEventListener('click', () => { state.currentPage++; renderInspectorPages(); });
+      document.querySelectorAll('.compare .seg button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.zoomMode = btn.dataset.zoom;
+          document.querySelectorAll('.compare .seg button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          renderInspectorPages();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

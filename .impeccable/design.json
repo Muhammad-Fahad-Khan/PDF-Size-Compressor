@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T13:11:49.095812+00:00",
+  "title": "Design System: PDF Size Compressor",
+  "extensions": {
+    "colorMeta": {
+      "ground-grey": {
+        "role": "neutral",
+        "displayName": "Ground Grey",
+        "tonalRamp": [
+          "#111827",
+          "#1f2937",
+          "#374151",
+          "#4b5563",
+          "#9ca3af",
+          "#e5e7eb",
+          "#f3f4f6",
+          "#f9fafb"
+        ]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "tonalRamp": [
+          "#111827",
+          "#1f2937",
+          "#374151",
+          "#4b5563",
+          "#9ca3af",
+          "#e5e7eb",
+          "#f3f4f6",
+          "#f9fafb"
+        ]
+      },
+      "sunken-grey": {
+        "role": "neutral",
+        "displayName": "Sunken Grey",
+        "tonalRamp": [
+          "#111827",
+          "#1f2937",
+          "#374151",
+          "#4b5563",
+          "#9ca3af",
+          "#e5e7eb",
+          "#f3f4f6",
+          "#f9fafb"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#111827",
+          "#1f2937",
+          "#374151",
+          "#4b5563",
+          "#9ca3af",
+          "#e5e7eb",
+          "#f3f4f6",
+          "#f9fafb"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "tonalRamp": [
+          "#111827",
+          "#1f2937",
+          "#374151",
+          "#4b5563",
+          "#9ca3af",
+          "#e5e7eb",
+          "#f3f4f6",
+          "#f9fafb"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#111827",
+          "#1f2937",
+          "#374151",
+          "#4b5563",
+          "#9ca3af",
+          "#e5e7eb",
+          "#f3f4f6",
+          "#f9fafb"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "action-blue": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "tonalRamp": [
+          "#1e3a8a",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "#60a5fa",
+          "#bfdbfe",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "action-blue-deep": {
+        "role": "primary",
+        "displayName": "Action Blue Deep",
+        "tonalRamp": [
+          "#1e3a8a",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "#60a5fa",
+          "#bfdbfe",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "blue-wash": {
+        "role": "primary",
+        "displayName": "Blue Wash",
+        "tonalRamp": [
+          "#1e3a8a",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "#60a5fa",
+          "#bfdbfe",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "blue-edge": {
+        "role": "primary",
+        "displayName": "Blue Edge",
+        "tonalRamp": [
+          "#1e3a8a",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "#60a5fa",
+          "#bfdbfe",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "info-ink": {
+        "role": "tertiary",
+        "displayName": "Info Ink",
+        "tonalRamp": [
+          "#1e3a8a",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "#60a5fa",
+          "#bfdbfe",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "fits-green": {
+        "role": "tertiary",
+        "displayName": "Fits Green",
+        "tonalRamp": [
+          "#14532d",
+          "#166534",
+          "#15803d",
+          "#16a34a",
+          "#4ade80",
+          "#bbf7d0",
+          "#dcfce7",
+          "#f0fdf4"
+        ]
+      },
+      "fits-wash": {
+        "role": "tertiary",
+        "displayName": "Fits Wash",
+        "tonalRamp": [
+          "#14532d",
+          "#166534",
+          "#15803d",
+          "#16a34a",
+          "#4ade80",
+          "#bbf7d0",
+          "#dcfce7",
+          "#f0fdf4"
+        ]
+      },
+      "fits-edge": {
+        "role": "tertiary",
+        "displayName": "Fits Edge",
+        "tonalRamp": [
+          "#14532d",
+          "#166534",
+          "#15803d",
+          "#16a34a",
+          "#4ade80",
+          "#bbf7d0",
+          "#dcfce7",
+          "#f0fdf4"
+        ]
+      },
+      "shortfall-amber": {
+        "role": "tertiary",
+        "displayName": "Shortfall Amber",
+        "tonalRamp": [
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7",
+          "#fffbeb"
+        ]
+      },
+      "shortfall-wash": {
+        "role": "tertiary",
+        "displayName": "Shortfall Wash",
+        "tonalRamp": [
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7",
+          "#fffbeb"
+        ]
+      },
+      "shortfall-edge": {
+        "role": "tertiary",
+        "displayName": "Shortfall Edge",
+        "tonalRamp": [
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7",
+          "#fffbeb"
+        ]
+      },
+      "shortfall-ink": {
+        "role": "tertiary",
+        "displayName": "Shortfall Ink",
+        "tonalRamp": [
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7",
+          "#fffbeb"
+        ]
+      },
+      "error-red": {
+        "role": "tertiary",
+        "displayName": "Error Red",
+        "tonalRamp": [
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fecaca",
+          "#fee2e2",
+          "#fef2f2"
+        ]
+      },
+      "error-wash": {
+        "role": "tertiary",
+        "displayName": "Error Wash",
+        "tonalRamp": [
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fecaca",
+          "#fee2e2",
+          "#fef2f2"
+        ]
+      },
+      "error-edge": {
+        "role": "tertiary",
+        "displayName": "Error Edge",
+        "tonalRamp": [
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fecaca",
+          "#fee2e2",
+          "#fef2f2"
+        ]
+      },
+      "error-ink": {
+        "role": "tertiary",
+        "displayName": "Error Ink",
+        "tonalRamp": [
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fecaca",
+          "#fee2e2",
+          "#fef2f2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The single centered H1."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings below the card."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Drop title, result verdict, compare heading."
+      },
+      "title-small": {
+        "displayName": "Title Small",
+        "purpose": "Field legends and brand name."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Before and after sizes in the result, tabular."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Hints, descriptions, messages."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Meta, privacy line, footer."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase Before / After labels above size figures only."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Optional technical log only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgba(17, 24, 39, 0.05), 0 12px 32px -16px rgba(17, 24, 39, 0.18)",
+        "purpose": "The main card only."
+      },
+      {
+        "name": "primary-glow",
+        "value": "0 1px 2px rgba(37, 99, 235, 0.3), 0 6px 16px -8px rgba(37, 99, 235, 0.6)",
+        "purpose": "Faint blue glow under the primary button."
+      },
+      {
+        "name": "small-lift",
+        "value": "0 1px 2px rgba(17, 24, 39, 0.12)",
+        "purpose": "Selected segment; switch knob and drop icon tile use the same shape at other alphas."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid rgba(37, 99, 235, 0.45); outline-offset: 2px",
+        "purpose": "Global :focus-visible."
+      },
+      {
+        "name": "input-focus",
+        "value": "0 0 0 3px rgba(37, 99, 235, 0.2)",
+        "purpose": "Size input focus-within halo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "House ease: switch knob, disclosure chevrons, progress width, result rise."
+      },
+      {
+        "name": "state-fast",
+        "value": "0.15s",
+        "purpose": "Hover and selection color/border changes on buttons, chips, option cards, drop zone."
+      },
+      {
+        "name": "toggle",
+        "value": "0.2s",
+        "purpose": "Switch and disclosure chevron rotation."
+      },
+      {
+        "name": "progress",
+        "value": "0.35s",
+        "purpose": "Progress fill width."
+      },
+      {
+        "name": "rise",
+        "value": "0.5s, translateY(10px) to 0 with fade",
+        "purpose": "Result panel entrance."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition none",
+        "purpose": "All motion removed under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "560px"
+      },
+      {
+        "name": "stack",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one blue action per state: Choose PDF, Compress, Download.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 16V4M7 9l5-5 5 5M5 20h14\"/></svg>Choose PDF</button>",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-btn-primary{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:16px;border-radius:10px;padding:10px 16px;border:1px solid transparent;cursor:pointer;transition:background-color .15s,box-shadow .15s,border-color .15s;background:var(--blue);color:#fff;box-shadow:0 1px 2px rgba(37,99,235,.3),0 6px 16px -8px rgba(37,99,235,.6)}.ds-btn-primary:hover{background:var(--blue-ink)}.ds-btn-primary:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White bordered button for secondary actions like Change file.",
+      "html": "<button class=\"ds-btn-secondary\">Change file</button>",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-btn-secondary{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:16px;border-radius:10px;padding:10px 16px;border:1px solid transparent;cursor:pointer;transition:background-color .15s,box-shadow .15s,border-color .15s;background:#fff;color:var(--ink);border-color:var(--line-strong)}.ds-btn-secondary:hover{background:#f9fafb}.ds-btn-secondary:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}"
+    },
+    {
+      "name": "Size Preset Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill presets for target size; selected uses blue wash.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\">100 KB</button><button class=\"ds-chip\" aria-pressed=\"true\">200 KB</button><button class=\"ds-chip\">1 MB</button></div>",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-chips{display:flex;gap:8px;flex-wrap:wrap}.ds-chip{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;padding:8px 16px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .15s,border-color .15s}.ds-chip:hover{border-color:var(--blue)}.ds-chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-ink)}.ds-chip:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}"
+    },
+    {
+      "name": "Size Input with Segmented Unit",
+      "kind": "input",
+      "refersTo": "size-input",
+      "description": "Bold tabular number input joined to a KB/MB segmented control.",
+      "html": "<div class=\"ds-size\"><input value=\"250\" aria-label=\"Size\"><div class=\"ds-seg\"><button aria-pressed=\"true\">KB</button><button>MB</button></div></div>",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-size{display:inline-flex;align-items:stretch;border:1px solid var(--line-strong);border-radius:10px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}.ds-size:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.2)}.ds-size input{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;width:120px;border:0;padding:10px 12px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;outline:none;background:transparent;color:var(--ink)}.ds-seg{display:flex;padding:4px;gap:2px;background:var(--bg);border-left:1px solid var(--line)}.ds-seg button{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;border:0;background:transparent;padding:4px 12px;border-radius:6px;font-weight:700;font-size:14px;color:var(--ink-2);cursor:pointer}.ds-seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(17,24,39,.12)}"
+    },
+    {
+      "name": "Option Card",
+      "kind": "custom",
+      "refersTo": "option-card",
+      "description": "Radio choice as a bordered panel; checked gets blue wash.",
+      "html": "<label class=\"ds-option\"><input type=\"radio\" name=\"ds\" checked><span><span class=\"ds-option-title\">Color <span class=\"ds-tag\">Recommended</span></span><span class=\"ds-option-desc\">Keeps colour images, smaller pages.</span></span></label>",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-option{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line-strong);border-radius:12px;cursor:pointer;color:var(--ink);transition:border-color .15s,background-color .15s}.ds-option:hover{border-color:var(--blue)}.ds-option:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}.ds-option input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--blue)}.ds-option-title{font-weight:650;display:flex;align-items:center;gap:8px}.ds-option-desc{display:block;color:var(--ink-2);font-size:15px}.ds-tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--blue);color:#fff}"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch",
+      "description": "Pill toggle; blue when on, knob slides on the house ease.",
+      "html": "<input type=\"checkbox\" class=\"ds-switch\" checked aria-label=\"Option\">",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-switch{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:999px;background:var(--line-strong);position:relative;cursor:pointer;margin:0;transition:background-color .2s}.ds-switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s var(--ease)}.ds-switch:checked{background:var(--blue)}.ds-switch:checked::after{transform:translateX(16px)}.ds-switch:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}"
+    },
+    {
+      "name": "Message",
+      "kind": "custom",
+      "refersTo": "message-warn",
+      "description": "Inline notice in wash, edge and ink; info, warn and error variants.",
+      "html": "<div class=\"ds-msg ds-msg-warn\">This PDF is mostly text, so it may not shrink much.</div>",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-msg{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;padding:12px 14px;border-radius:10px;font-size:15px;border:1px solid}.ds-msg-info{background:var(--blue-soft);border-color:var(--blue-line);color:#1e3a8a}.ds-msg-warn{background:var(--amber-soft);border-color:var(--amber-line);color:#78350f}.ds-msg-error{background:var(--red-soft);border-color:var(--red-line);color:#7f1d1d}"
+    },
+    {
+      "name": "Drop Zone",
+      "kind": "custom",
+      "refersTo": "drop-zone",
+      "description": "Dashed recessed area holding the primary Choose PDF action.",
+      "html": "<div class=\"ds-drop\"><div class=\"ds-drop-icon\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 16V4M7 9l5-5 5 5M5 20h14\"/></svg></div><div class=\"ds-drop-title\">Drop your PDF here</div><div class=\"ds-drop-or\">or</div></div>",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-drop{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;border:2px dashed var(--line-strong);border-radius:12px;background:#f9fafb;padding:44px 24px;text-align:center;cursor:pointer;color:var(--ink);transition:border-color .15s,background-color .15s}.ds-drop:hover{border-color:var(--blue);background:var(--blue-soft)}.ds-drop-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--blue);box-shadow:0 1px 2px rgba(17,24,39,.06)}.ds-drop-title{font-size:19px;font-weight:700}.ds-drop-or{color:var(--ink-2);margin-top:6px}"
+    },
+    {
+      "name": "Result (fits)",
+      "kind": "card",
+      "refersTo": "result-fits",
+      "description": "Green verdict panel with before and after sizes in tabular figures.",
+      "html": "<div class=\"ds-result\"><div class=\"ds-result-title\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12l3 3 5-6\"/></svg>Fits under 200 KB</div><div class=\"ds-sizes\"><div><span class=\"ds-size-label\">Before</span><span class=\"ds-size-value\">1.8 MB</span></div><div><span class=\"ds-size-label\">After</span><span class=\"ds-size-value\">186 KB</span></div><span class=\"ds-pill\">-90%</span></div></div>",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-result{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;padding:20px;border-radius:12px;border:1px solid var(--green-line);background:var(--green-soft);color:var(--ink);animation:ds-rise .5s var(--ease)}.ds-result-title{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700}.ds-result-title svg{color:var(--green)}.ds-sizes{display:flex;align-items:center;gap:16px;margin-top:16px}.ds-size-label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}.ds-size-value{display:block;font-size:28px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}.ds-pill{margin-left:auto;font-weight:700;font-size:15px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-variant-numeric:tabular-nums}@keyframes ds-rise{from{opacity:0;transform:translateY(10px)}}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The one white card that holds the tool.",
+      "html": "<div class=\"ds-card\"><strong>Target size</strong><p>Pick a preset or type your own.</p></div>",
+      "css": ":root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--line:#e5e7eb;--line-strong:#cbd5e1;--blue:#2563eb;--blue-ink:#1d4ed8;--blue-soft:#eff6ff;--blue-line:#bfdbfe;--green:#15803d;--green-soft:#f0fdf4;--green-line:#bbf7d0;--amber:#b45309;--amber-soft:#fffbeb;--amber-line:#fde68a;--red:#b91c1c;--red-soft:#fef2f2;--red-line:#fecaca;--ease:cubic-bezier(0.16,1,0.3,1)} .ds-card{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(17,24,39,.05),0 12px 32px -16px rgba(17,24,39,.18);border:1px solid var(--line);padding:28px;color:var(--ink)}.ds-card p{margin:6px 0 0;color:var(--ink-2);font-size:15px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The One Clear Path",
+    "overview": "This is the category standard played straight, at the craft level of iLovePDF, Smallpdf and Squoosh. A cool grey ground holds one centered white card, and that card holds the whole job: choose a PDF, choose a size, compress, download. Nothing competes with it. There are no stat tiles, no dashboards, no decorative imagery. The only color that asks for attention is one blue, and it means \"act here\" or \"this is selected\".\n\nDensity is calm and generous: a 720px column, 28px card padding, 16px body type, controls large enough for non-technical visitors. Hierarchy comes from weight and size inside a single system sans, not from contrast between typefaces. Every file size is set in tabular figures so before and after numbers line up and read as data.\n\nStatus has its own small vocabulary. Green says the file fits. Amber says it could not reach the target. Red is kept for errors. Each status arrives as a soft wash with a matching edge and a deep ink, never as a saturated fill.",
+    "keyCharacteristics": [
+      "One centered card on a cool grey ground; one primary action per state.",
+      "One blue for action and selection; green, amber and red only for status.",
+      "System UI sans throughout, heavy weights (700-750) for headings, tabular figures for sizes.",
+      "Soft two-layer shadows and 1px hairlines; rounded corners stepping 6 / 10 / 12 / 16px.",
+      "2px-stroke line icons drawn inline in SVG."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Blue means \"act here\" or \"this is selected\". It is never used for decoration, and no second accent is introduced.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Triad Rule",
+        "body": "Status colors always ship as a triad: wash background, edge border, deep ink text. Green is reserved for \"fits\", amber for \"could not reach\", red for errors.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Sizes Rule",
+        "body": "Every byte count, preset chip and size input uses `font-variant-numeric: tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Hierarchy comes from weight and size in the system sans. No display face is added.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft Lift Rule",
+        "body": "Shadows are diffuse with negative spread and low alpha. No hard offset shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep one centered card and one primary action per state.",
+      "**Do** use Action Blue (#2563eb) only for action and selection, deepening to #1d4ed8 on hover.",
+      "**Do** set every size in tabular figures.",
+      "**Do** express status as wash + edge + ink, with green for fits, amber for shortfall, red for errors.",
+      "**Do** step radii with surface size: 6 / 10 / 12 / 16px, pills at 999px.",
+      "**Do** animate with `cubic-bezier(0.16, 1, 0.3, 1)` at 0.15-0.5s, and drop all motion under `prefers-reduced-motion`.",
+      "**Do** draw icons as inline 2px-stroke SVG."
+    ],
+    "donts": [
+      "**Don't** add stat tiles, dashboards or a telemetry panel around the tool.",
+      "**Don't** introduce a second accent color or use green or amber decoratively.",
+      "**Don't** use hard offset shadows or saturated status fills.",
+      "**Don't** add a display typeface; the system sans carries every level."
+    ]
+  }
+}
