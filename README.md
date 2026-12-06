@@ -55,6 +55,14 @@ Ideas that would help:
 - Password-protected PDFs can't be opened yet.
 - Very large PDFs (hundreds of pages) use a lot of memory, because pages are rendered in the browser.
 
+## Author and contact
+
+Made by **Muhammad Fahad Khan (MFK)**. Questions, bug reports or ideas to make this better are welcome:
+
+- Email: [mfahadkhan.me@gmail.com](mailto:mfahadkhan.me@gmail.com) or [mfahadkhan.me@outlook.com](mailto:mfahadkhan.me@outlook.com)
+- LinkedIn: [muhammad-fahad-khan-mfk](https://www.linkedin.com/in/muhammad-fahad-khan-mfk/)
+- Portfolio: [the-mfk.tech](https://the-mfk.tech)
+
 ## License
 
 [MIT](LICENSE) © 2026 Muhammad Fahad Khan (MFK)
