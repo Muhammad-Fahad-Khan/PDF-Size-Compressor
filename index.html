@@ -225,6 +225,10 @@
     .faq details[open] summary::after { transform: rotate(-135deg) translateY(-3px); }
     .faq details p { margin-top: 8px; color: var(--ink-2); max-width: 65ch; }
 
+    .contact-text { color: var(--ink-2); max-width: 65ch; }
+    .contact-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 16px; }
+    .contact-links .btn { font-size: 15px; overflow-wrap: anywhere; }
+
     footer { border-top: 1px solid var(--line); background: var(--card); }
     footer .inner { max-width: 1040px; margin: 0 auto; padding: 24px 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
 
@@ -465,12 +469,35 @@
           <p>Not yet. Remove the password first, then compress the unlocked copy.</p>
         </details>
       </section>
+
+      <section class="section" aria-labelledby="contactTitle">
+        <h2 id="contactTitle">Get in touch</h2>
+        <p class="contact-text">This tool is made by Muhammad Fahad Khan (MFK). Found a problem, need help, or have an idea to make it better? I'd love to hear from you.</p>
+        <div class="contact-links">
+          <a class="btn btn-secondary" href="mailto:mfahadkhan.me@gmail.com">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+            mfahadkhan.me@gmail.com
+          </a>
+          <a class="btn btn-secondary" href="mailto:mfahadkhan.me@outlook.com">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+            mfahadkhan.me@outlook.com
+          </a>
+          <a class="btn btn-secondary" href="https://www.linkedin.com/in/muhammad-fahad-khan-mfk/" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+            LinkedIn
+          </a>
+          <a class="btn btn-secondary" href="https://the-mfk.tech" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            the-mfk.tech
+          </a>
+        </div>
+      </section>
     </div>
   </main>
 
   <footer>
     <div class="inner">
-      <span>Free and open source under the MIT License. Made by MFK.</span>
+      <span>Free and open source under the MIT License. Made by <a href="https://the-mfk.tech" target="_blank" rel="noopener">MFK</a>.</span>
       <a href="https://github.com/Muhammad-Fahad-Khan/PDF-Size-Compressor" target="_blank" rel="noopener">View the code on GitHub</a>
     </div>
   </footer>
