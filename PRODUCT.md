@@ -24,7 +24,7 @@ Free and open source (MIT). Files never leave the device: no upload, no account,
 
 ## Capabilities and Constraints
 
-- Three modes: color (rasterizes pages, searches DPI and JPEG quality to fit), grayscale (same, smaller), lossless (repacks structure only, keeps text selectable).
+- Three modes: color (rasterizes pages, searches DPI and JPEG quality to fit), black & white (1-bit Flate pages at the highest DPI that fits, up to 300; keeps small text sharp where JPEG cannot), lossless (repacks structure only, keeps text selectable).
 - Raster modes turn pages into images: text is no longer selectable or searchable. Users must be told.
 - Strict ceiling aims at ~98.5% of the target; metadata stripping is optional.
 - Password-protected PDFs cannot be opened.

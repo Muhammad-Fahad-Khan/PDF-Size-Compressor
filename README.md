@@ -16,7 +16,7 @@ Handy when a job, visa or university form says "file must be under 250 KB".
 | Option | What it does | Best for |
 |---|---|---|
 | **Color** (default) | Saves each page as an image and finds the best resolution and quality that fit your size. | Most documents, photos, charts |
-| **Black & white** | Same, in grayscale. Smallest files, sharpest text at tiny sizes. | Scans, IDs, forms |
+| **Black & white** | Turns pages into pure black and white (1-bit) at the highest resolution that fits, up to 300 DPI. Small text stays sharp at a fraction of the size. Colors and photos turn black and white. | Forms, challans, letters, text scans |
 | **No quality loss** | Only tidies the file's structure. Text stays selectable. | When you need searchable text and only a small saving |
 
 With Color and Black & white, text in the result can no longer be selected or searched.

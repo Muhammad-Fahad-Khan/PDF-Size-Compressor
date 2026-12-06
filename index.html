@@ -197,6 +197,7 @@
     .pager span { padding: 0 10px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .compare .seg { border: 1px solid var(--line-strong); border-radius: 10px; }
     .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .compare-grid > div { min-width: 0; } /* let zoomed pages scroll inside their pane instead of widening the grid */
     @media (max-width: 640px) { .compare-grid { grid-template-columns: 1fr; } }
     .pane-label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
     .pane-frame { background: #e5e7eb; border-radius: 10px; padding: 12px; overflow: auto; max-height: 640px; display: flex; justify-content: center; align-items: flex-start; }
@@ -327,10 +328,10 @@
                   </span>
                 </label>
                 <label class="option">
-                  <input type="radio" name="strategy" value="grayscale" />
+                  <input type="radio" name="strategy" value="bw" />
                   <span>
                     <span class="option-title">Black &amp; white</span>
-                    <span class="option-desc">Smallest files with the sharpest text. Great for scans, IDs and forms.</span>
+                    <span class="option-desc">Sharpest text at the smallest size. Best for forms, challans, letters and text scans. Photos lose detail.</span>
                   </span>
                 </label>
                 <label class="option">
@@ -725,33 +726,109 @@
       return await doc.save({ useObjectStreams: true });
     }
 
-    async function renderPagesAtScale(pdfProxy, dpiScale, isGrayscale, onPageProgress) {
+    async function renderPageCanvas(pdfProxy, pageNum, scale) {
+      const page = await pdfProxy.getPage(pageNum);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      return { canvas, ctx, wPt: viewport.width / scale, hPt: viewport.height / scale };
+    }
+
+    /* Black & white: 1-bit pages, Flate-compressed. Text stays sharp at a fraction of JPEG's size. */
+    const BW_THRESHOLD = 170; // above mid-grey, so thin anti-aliased strokes stay solid
+
+    async function renderBilevelPages(pdfProxy, scale, onPageProgress) {
+      const pages = [];
+      for (let p = 1; p <= pdfProxy.numPages; p++) {
+        if (state.cancelRequested) throw new Error('CANCELLED');
+        const { canvas, ctx, wPt, hPt } = await renderPageCanvas(pdfProxy, p, scale);
+        const w = canvas.width;
+        const h = canvas.height;
+        const d = ctx.getImageData(0, 0, w, h).data;
+        const rowBytes = Math.ceil(w / 8);
+        const bits = new Uint8Array(rowBytes * h); // DeviceGray 1-bit: 0 = black, 1 = white
+        for (let y = 0; y < h; y++) {
+          for (let x = 0, i = y * w * 4; x < w; x++, i += 4) {
+            if (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2] > BW_THRESHOLD) {
+              bits[y * rowBytes + (x >> 3)] |= 0x80 >> (x & 7);
+            }
+          }
+        }
+        canvas.width = canvas.height = 0; // release canvas memory before the next page
+        pages.push({ bits, w, h, wPt, hPt });
+        if (onPageProgress) onPageProgress(p, pdfProxy.numPages);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      return pages;
+    }
+
+    async function assembleBilevelPdf(pages, stripMeta) {
+      const { PDFDocument, pushGraphicsState, concatTransformationMatrix, drawObject, popGraphicsState } = PDFLib;
+      const outDoc = await PDFDocument.create();
+      if (!stripMeta) outDoc.setProducer('PDF Size Compressor');
+      for (const pg of pages) {
+        if (state.cancelRequested) throw new Error('CANCELLED');
+        const image = outDoc.context.flateStream(pg.bits, {
+          Type: 'XObject', Subtype: 'Image', Width: pg.w, Height: pg.h, ColorSpace: 'DeviceGray', BitsPerComponent: 1,
+        });
+        const page = outDoc.addPage([pg.wPt, pg.hPt]);
+        const name = page.node.newXObject('Im', outDoc.context.register(image));
+        page.pushOperators(pushGraphicsState(), concatTransformationMatrix(pg.wPt, 0, 0, pg.hPt, 0, 0), drawObject(name), popGraphicsState());
+      }
+      return await outDoc.save({ useObjectStreams: true });
+    }
+
+    // Find the highest resolution (up to 300 DPI) whose 1-bit PDF fits the ceiling
+    async function searchBilevel(ceilingBytes, recordCandidate) {
+      const MIN = 0.6;
+      const MAX = 300 / 72;
+      const probes = [];
+      let scale = 150 / 72;
+      for (let i = 0; i < 7; i++) {
+        const dpi = Math.round(72 * scale);
+        const base = 15 + i * 12;
+        const pages = await renderBilevelPages(state.originalPdfDoc, scale, (p, total) => {
+          updateProgressUI(base + (p / total) * 10, `Finding the sharpest size that fits (try ${i + 1})…`);
+        });
+        const bytes = await assembleBilevelPdf(pages, state.stripMetadata);
+        const fits = bytes.length <= ceilingBytes;
+        appendPassLog(`Pass ${i + 2} [black & white ${dpi} DPI]: ${formatBytes(bytes.length)} ${fits ? 'fits' : 'over'}`, fits);
+        recordCandidate(bytes, scale, 1, `Black & white, ${dpi} DPI`);
+        probes.push({ scale, size: bytes.length });
+
+        if (fits && (scale >= MAX || bytes.length >= ceilingBytes * 0.9)) break;
+        if (!fits && scale <= MIN) break;
+
+        // Size grows roughly like scale^k; estimate k from the last two probes
+        let k = 1.5;
+        if (probes.length >= 2) {
+          const [a, b] = probes.slice(-2);
+          const est = Math.log(b.size / a.size) / Math.log(b.scale / a.scale);
+          if (Number.isFinite(est) && est > 0.5) k = Math.min(est, 2.5);
+        }
+        let next = Math.min(MAX, Math.max(MIN, scale * Math.pow((ceilingBytes * 0.96) / bytes.length, 1 / k)));
+        const bestFit = Math.max(0, ...probes.filter((p) => p.size <= ceilingBytes).map((p) => p.scale));
+        const lowestOver = Math.min(Infinity, ...probes.filter((p) => p.size > ceilingBytes).map((p) => p.scale));
+        // Stay strictly between the best known fit and the smallest known overshoot
+        if (next >= lowestOver || next <= bestFit) {
+          next = bestFit ? (bestFit + lowestOver) / 2 : lowestOver * 0.85;
+        }
+        if (!Number.isFinite(next) || Math.abs(next - scale) < 0.03 || (bestFit && lowestOver - bestFit < 0.05)) break;
+        scale = Math.max(MIN, next);
+      }
+    }
+
+    async function renderPagesAtScale(pdfProxy, dpiScale, onPageProgress) {
       const canvases = [];
       for (let p = 1; p <= pdfProxy.numPages; p++) {
         if (state.cancelRequested) throw new Error('CANCELLED');
-        const page = await pdfProxy.getPage(p);
-        const viewport = page.getViewport({ scale: dpiScale });
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(viewport.width));
-        canvas.height = Math.max(1, Math.round(viewport.height));
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport }).promise;
-
-        if (isGrayscale) {
-          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const d = imgData.data;
-          for (let i = 0; i < d.length; i += 4) {
-            // Perceptual BT.709 luminance + gentle contrast boost for crisp text
-            let lum = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-            lum = lum < 128 ? lum * 0.92 : Math.min(255, lum * 1.04);
-            d[i] = d[i + 1] = d[i + 2] = lum;
-          }
-          ctx.putImageData(imgData, 0, 0);
-        }
-
-        canvases.push({ canvas, origWidthPt: viewport.width / dpiScale, origHeightPt: viewport.height / dpiScale });
+        const { canvas, wPt, hPt } = await renderPageCanvas(pdfProxy, p, dpiScale);
+        canvases.push({ canvas, origWidthPt: wPt, origHeightPt: hPt });
         if (onPageProgress) onPageProgress(p, pdfProxy.numPages);
         await new Promise((r) => setTimeout(r, 0));
       }
@@ -793,7 +870,6 @@
 
       const targetBytes = getTargetBytes();
       const ceilingBytes = state.strictCeiling ? Math.floor(targetBytes * 0.985) : targetBytes;
-      const isGrayscale = state.strategy === 'grayscale';
 
       let bestUnderCandidate = null;
       let smallestOverallCandidate = null;
@@ -815,6 +891,8 @@
           bestUnderCandidate = { bytes: losslessBytes, dpiScale: 0, quality: 1.0, modeLabel: 'Lossless' };
         } else if (losslessBytes.length <= ceilingBytes && losslessBytes.length >= ceilingBytes * 0.65) {
           appendPassLog('Target reached losslessly, text kept as text.', true);
+        } else if (losslessBytes.length > ceilingBytes && state.strategy === 'bw') {
+          await searchBilevel(ceilingBytes, recordCandidate);
         } else if (losslessBytes.length > ceilingBytes) {
           // Pick a starting DPI tier from the per-page byte budget
           const bytesPerPageBudget = ceilingBytes / Math.max(1, state.pageCount);
@@ -832,7 +910,7 @@
           for (let tIdx = startTierIdx; tIdx < dpiTiers.length && !converged; tIdx++) {
             const dpiScale = dpiTiers[tIdx];
             const effectiveDpi = Math.round(72 * dpiScale);
-            const renderedPages = await renderPagesAtScale(state.originalPdfDoc, dpiScale, isGrayscale, (p, total) => {
+            const renderedPages = await renderPagesAtScale(state.originalPdfDoc, dpiScale, (p, total) => {
               updateProgressUI(20 + (p / total) * 30, `Preparing page ${p} of ${total}…`);
             });
 
@@ -911,25 +989,35 @@
         : 'Same size';
       $('reductionPill').hidden = !fits;
 
-      // When the limit was missed, lead with the fix and demote the download
-      const retryStrategy = fits ? null : { color: 'grayscale', lossless: 'color' }[state.strategy];
+      // Color below ~110 DPI blurs small text; 1-bit black & white usually stays sharp at the same size
+      const blurryColor = fits && state.strategy === 'color' && winner.dpiScale > 0 && winner.dpiScale < 1.5;
+      const retryStrategy = fits
+        ? (blurryColor ? 'bw' : null)
+        : { color: 'bw', lossless: 'color' }[state.strategy];
       const retryBtn = $('retryBtn');
+      const downloadBtn = $('downloadBtn');
       retryBtn.hidden = !retryStrategy;
       if (retryStrategy) {
-        retryBtn.textContent = retryStrategy === 'grayscale' ? 'Try Black & white' : 'Try Color';
+        retryBtn.textContent = retryStrategy === 'bw' ? 'Try Black & white for sharper text' : 'Try Color';
         retryBtn.dataset.strategy = retryStrategy;
       }
-      $('downloadBtn').classList.toggle('btn-primary', !retryStrategy);
-      $('downloadBtn').classList.toggle('btn-secondary', !!retryStrategy);
+      // Missed the limit: lead with the fix. Fits: download leads, any suggestion follows.
+      if (fits) downloadBtn.after(retryBtn); else downloadBtn.before(retryBtn);
+      retryBtn.classList.toggle('btn-primary', !fits);
+      retryBtn.classList.toggle('btn-secondary', fits);
+      downloadBtn.classList.toggle('btn-primary', !retryStrategy || fits);
+      downloadBtn.classList.toggle('btn-secondary', !!retryStrategy && !fits);
       $('downloadLabel').textContent = fits ? 'Download PDF' : `Download anyway (${formatBytes(outLen)})`;
 
       let note;
       if (!fits && state.strategy === 'lossless') {
         note = 'No quality loss can only tidy the file. Choose Color or Black & white to make it smaller.';
       } else if (!fits) {
-        note = state.strategy === 'grayscale'
-          ?'This is the smallest it can go. Try a larger size.'
+        note = state.strategy === 'bw'
+          ? 'This is the smallest it can go. Try a larger size.'
           : 'This is the smallest it can go in color. Try Black & white, or a larger size.';
+      } else if (blurryColor) {
+        note = 'Small text may be hard to read at this size. For forms, challans and letters, Black & white keeps text much sharper.';
       } else if (winner.dpiScale === 0) {
         note = 'Text is still sharp and selectable.';
       } else {
@@ -979,12 +1067,13 @@
         advice.className = 'msg msg-info';
         advice.textContent = `Your PDF is already smaller than ${formatBytes(targetBytes)}. Compressing will only tidy it up.`;
         advice.hidden = false;
-      } else if (perPageBytes < 14 * 1024 && state.strategy !== 'grayscale') {
-        advice.className = 'msg msg-warn';
-        advice.innerHTML = `<span>That's a very small size for ${state.pageCount} pages. Black &amp; white will look much sharper. <button type="button" class="btn-link" id="useBwBtn">Use Black &amp; white</button></span>`;
+      } else if (perPageBytes < 150 * 1024 && state.strategy === 'color') {
+        // Measured: a color page needs ~200 KB at 150 DPI to keep 6-8 pt text readable
+        advice.className = 'msg msg-info';
+        advice.innerHTML = `<span>At this size, small text in color may come out blurry. For forms, challans and letters, Black &amp; white keeps text sharp. <button type="button" class="btn-link" id="useBwBtn">Use Black &amp; white</button></span>`;
         advice.hidden = false;
         $('useBwBtn').addEventListener('click', () => {
-          document.querySelector('input[name="strategy"][value="grayscale"]').click();
+          document.querySelector('input[name="strategy"][value="bw"]').click();
         });
       } else {
         advice.hidden = true;
